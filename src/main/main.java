@@ -1,8 +1,10 @@
 package main;
 import entity.Account;
+import entity.Transaction;
 import entity.User;
 import service.AccountService;
 import service.AuthService;
+import service.TransactionService;
 import service.UserService;
 import java.util.ArrayList;
 
@@ -14,6 +16,7 @@ import java.util.Scanner;
 public class main {
 
     private static Scanner scanner = new Scanner(System.in);
+
     private static User user = null;
 
     public static void main(String[] args) {
@@ -111,31 +114,34 @@ public class main {
                     waitForMenu();
                 break;
             case 4:
-                    //deposit();
+                    deposit();
                     waitForMenu();
                 break;
-            case 5: //withdraw();
+            case 5: withdraw();
                 waitForMenu();
                 break;
-            case 6: //transfer();
+            case 6: transfer();
                 waitForMenu();
                 break;
-            case 7: //transactionhistory();
+            case 7: transactionHistory();
                 waitForMenu();
                 break;
             case 8: updateProfile();
                 waitForMenu();
                 break;
             case 9: ChangePassword();
+                    login();
                 waitForMenu();
                 break;
-            case 10: System.out.println("Goodbye!");
+            case 10: closeAccount();
+                waitForMenu();
+                break;
+            case 11: System.out.println("Goodbye!");
                 ranning = false;
                 break;
                 default:
         }
       }
-
     }
     public static void showProfile(){
 
@@ -160,12 +166,25 @@ public class main {
     }
     public static void createAccount(){
         AccountService accountService = new AccountService();
-        System.out.print("please enter your account balance:");
-        BigDecimal accountBalance = scanner.nextBigDecimal();
-        Account account = accountService.createAccount(user.getId(),accountBalance);
+        Account account = accountService.createAccount(user.getId(),null);
+        System.out.print("1. to enter the balance :");
+        System.out.print("2. Go to Menu  :");
+        int choice =scanner.nextInt();
+        if(choice==1){
+            System.out.print("1. to enter the balance :");
+            BigDecimal Balance = scanner.nextBigDecimal();
+
+            boolean isAdd= accountService.addBalnce(Balance,account.getRib());
+            if(isAdd){
+                System.out.print("Your balance has been updated successfully!");
+            }else{
+                System.out.print("Failed to add balance");
+            }
 
 
-
+        }else{
+            System.out.print("Your account has been created successfully!");
+        }
 
     }
     public static void waitForMenu() {
@@ -201,7 +220,8 @@ public class main {
     }
     public static void ChangePassword(){
         AuthService authService = new AuthService();
-        while(true){
+        boolean key = true;
+        while(key){
         System.out.println("Enter new password");
         String newPassword = scanner.next();
 
@@ -210,18 +230,81 @@ public class main {
         }else{
             boolean chanage =  authService.chnagePassword(newPassword , user.getId());
             System.out.println("Password changed successfully");
-            break;
+            key = false ;
+
         }
         }
 
 
 
     }
-    public void TransactionHistory(){}
-    public void Transfer(){}
-    public void Withdraw(){}
-    public void Deposit(){}
-    public void CloseAccount(){}
+    public static void transfer(){
+         TransactionService transactionService=new TransactionService();
+        System.out.println("Enter the amount");
+        BigDecimal amount = scanner.nextBigDecimal();
+        System.out.println("=== Enter the beneficiary's RIB: ===");
+        int beneficiRip = scanner.nextInt();
+        System.out.println("=== Enter the recipient's RIB ===");
+        int recipientRib = scanner.nextInt();
+
+        System.out.println("Enter the transaction Description");
+        String description = scanner.next();
+        String resulte = transactionService.Transfer(description,amount, user.getId(), recipientRib,beneficiRip);
+        System.out.println(resulte);
+
+
+    }
+    public static void transactionHistory(){
+        TransactionService transactionService=new TransactionService();
+        int userId = user.getId();
+        List<Transaction> transactions = transactionService.getTransaction(userId);
+        for(Transaction transaction : transactions){
+            System.out.println("user id : "+transaction.getIdUser());
+            System.out.println("Counterparty Account Id : "+transaction.getCounterpartyAccountId());
+            System.out.println("type Transaction : "+transaction.getTransactionType());
+            System.out.println("Amount : "+transaction.getAmount());
+            System.out.println("Description : "+transaction.getDescription());
+
+
+        }
+
+    }
+    public static void withdraw(){
+        TransactionService  transactionService= new TransactionService();
+
+        System.out.println("Enter the amount");
+        BigDecimal amount = scanner.nextBigDecimal();
+
+        System.out.println("Enter the beneficiary's RIB:");
+        int beneficiRip = scanner.nextInt();
+
+         String  result = transactionService.withdraw(amount , user.getId(),beneficiRip);
+         System.out.println(result);
+
+    }
+    public static void deposit(){
+        System.out.println("please entre balnce");
+        BigDecimal balnce = scanner.nextBigDecimal();
+        System.out.println("please entre RIB of account");
+        int rib = scanner.nextInt();
+
+        TransactionService transactionService = new TransactionService();
+        boolean result= transactionService.deposit(balnce,rib, user.getId());
+        if(result == true){
+            System.out.println("Deposit balance is add successfully");
+        }
+
+    }
+    public static void closeAccount(){
+        System.out.println("entre RIB of account");
+        int rib = scanner.nextInt();
+
+        AccountService accountService = new AccountService();
+        String result = accountService.closeAccount(rib,user.getId());
+        System.out.println(result);
+
+
+    }
 
 
 
